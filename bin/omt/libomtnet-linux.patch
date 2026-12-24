@@ -1,0 +1,91 @@
+diff --git a/libomtnet.csproj b/libomtnet.csproj
+index c8c2a71..c09b399 100644
+--- a/libomtnet.csproj
++++ b/libomtnet.csproj
+@@ -1,7 +1,7 @@
+ ﻿<Project Sdk="Microsoft.NET.Sdk">
+ 
+   <PropertyGroup>
+-    <TargetFrameworks>netstandard2.0;net40</TargetFrameworks>
++    <TargetFrameworks>net10.0</TargetFrameworks>
+     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+     <AssemblyVersion>1.0.0.22</AssemblyVersion>
+     <FileVersion>1.0.0.22</FileVersion>
+diff --git a/src/OMTMultiConnectSocket.cs b/src/OMTMultiConnectSocket.cs
+index 34014f5..48daaa9 100644
+--- a/src/OMTMultiConnectSocket.cs
++++ b/src/OMTMultiConnectSocket.cs
+@@ -63,8 +63,17 @@ namespace libomtnet
+                     Socket s = null;
+                     try
+                     {
+-                        s = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp);
+-                        s.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, false);
++                        if (Socket.OSSupportsIPv6)
++                        {
++                            s = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp);
++                            s.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, false);
++                        }
++                        else
++                        {
++                            if (next.IsIPv4MappedToIPv6) next = next.MapToIPv4();
++                            if (next.AddressFamily != AddressFamily.InterNetwork) continue;
++                            s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
++                        }
+                         IAsyncResult ar = s.BeginConnect(next, port, null, null);
+                         if (ar.AsyncWaitHandle.WaitOne(timeoutMilliseconds, false))
+                         {
+diff --git a/src/OMTSend.cs b/src/OMTSend.cs
+index 987c44e..6604085 100644
+--- a/src/OMTSend.cs
++++ b/src/OMTSend.cs
+@@ -108,9 +108,18 @@ namespace libomtnet
+                         this.listener.Dispose();
+                         this.listener = null;
+                     }
+-                    this.listener = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp);
+-                    this.listener.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, false);
+-                    this.listener.Bind(new IPEndPoint(IPAddress.IPv6Any, i));
++                    if (Socket.OSSupportsIPv6)
++                    {
++                        this.listener = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp);
++                        this.listener.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, false);
++                        this.listener.Bind(new IPEndPoint(IPAddress.IPv6Any, i));
++                    }
++                    else
++                    {
++                        // sistemi con IPv6 spento: solo IPv4 (VIOLA Capture)
++                        this.listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
++                        this.listener.Bind(new IPEndPoint(IPAddress.Any, i));
++                    }
+                     this.listener.Listen(5);
+                     break;
+                 }
+diff --git a/src/linux/OMTDiscoveryAvahi.cs b/src/linux/OMTDiscoveryAvahi.cs
+index ad8e7fa..b33149e 100644
+--- a/src/linux/OMTDiscoveryAvahi.cs
++++ b/src/linux/OMTDiscoveryAvahi.cs
+@@ -84,6 +84,7 @@ namespace libomtnet.linux
+             if (client == IntPtr.Zero)
+             {
+                 OMTLogging.Write("Failure creating client: " + hr, "OMTDiscoveryAvahi");
++                return; // senza avahi-daemon: niente scoperta automatica, ma l'invio funziona (VIOLA Capture)
+             }
+             browser = AvahiClient.avahi_service_browser_new(client, AvahiClient.AVAHI_IF_UNSPEC, AvahiClient.AVAHI_PROTO_UNSPEC
+                 , serviceType, IntPtr.Zero, 0, Marshal.GetFunctionPointerForDelegate(serviceBrowserCallback), IntPtr.Zero);
+@@ -149,6 +150,7 @@ namespace libomtnet.linux
+ 
+         internal override bool DeregisterAddressInternal(OMTAddress address)
+         {
++            if (client == IntPtr.Zero) return false;
+             BeginAHLock();
+             try
+             {
+@@ -185,6 +187,7 @@ namespace libomtnet.linux
+         }
+         internal override bool RegisterAddressInternal(OMTAddress address)
+         {
++            if (client == IntPtr.Zero) return false; // avahi-daemon assente (VIOLA Capture)
+             BeginAHLock(); 
+             try
+             {

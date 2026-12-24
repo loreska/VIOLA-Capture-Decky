@@ -1,0 +1,13 @@
+diff --git a/libomt.csproj b/libomt.csproj
+index deb0f1b..e372e47 100644
+--- a/libomt.csproj
++++ b/libomt.csproj
+@@ -11,7 +11,7 @@
+ 
+   <ItemGroup>
+     <Reference Include="libomtnet">
+-      <HintPath>..\libomtnet\bin\Release\netstandard2.0\libomtnet.dll</HintPath>
++      <HintPath>..\libomtnet\bin\Release\net10.0\libomtnet.dll</HintPath>
+     </Reference>
+   </ItemGroup>
+ 

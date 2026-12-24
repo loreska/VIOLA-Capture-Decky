@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 170">
+<rect width="170" height="170" rx="38" fill="#1C0B33"/>
+<rect x="10" y="56" width="150" height="58" rx="26" fill="#3B2560"/>
+<circle cx="30" cy="74" r="7" fill="#5B4385"/><circle cx="30" cy="74" r="3" fill="#2E1A4D"/>
+<circle cx="140" cy="96" r="7" fill="#5B4385"/><circle cx="140" cy="96" r="3" fill="#2E1A4D"/>
+<rect x="24" y="92" width="12" height="4" rx="1" fill="#5B4385"/><rect x="28" y="88" width="4" height="12" rx="1" fill="#5B4385"/>
+<circle cx="138" cy="70" r="2.6" fill="#5B4385"/><circle cx="144" cy="75" r="2.6" fill="#5B4385"/><circle cx="132" cy="75" r="2.6" fill="#5B4385"/><circle cx="138" cy="80" r="2.6" fill="#5B4385"/>
+<rect x="50" y="62" width="70" height="46" rx="5" fill="#120722"/>
+<g transform="translate(85 87) scale(0.085)"><ellipse cx="0" cy="-170" rx="150" ry="215" fill="#8B5CF6" opacity="0.92"/><ellipse cx="0" cy="-170" rx="150" ry="215" fill="#C4B5FD" opacity="0.88" transform="rotate(120)"/><ellipse cx="0" cy="-170" rx="150" ry="215" fill="#6D28D9" opacity="0.92" transform="rotate(240)"/><circle r="80" fill="#FFFFFF"/><circle r="54" fill="#F43F5E"/></g>
+</svg>

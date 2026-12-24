@@ -1,0 +1,11 @@
+{
+  "name": "VIOLA Capture",
+  "author": "Fabrizia Malgieri (Lorelive)",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["streaming", "capture"],
+    "description": "Send your Steam Deck game to VIOLA (live video mixer) over the Internet.",
+    "image": "https://raw.githubusercontent.com/loreska/VIOLA-Capture-Decky/main/assets/logo-512.png"
+  }
+}
