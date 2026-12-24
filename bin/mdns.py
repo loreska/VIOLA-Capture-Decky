@@ -115,9 +115,16 @@ class Annuncio:
                 break
             if len(pkt) < 12:
                 continue
+            try:
+                self._gestisci(pkt, da)
+            except (IndexError, struct.error, ValueError):
+                continue  # pacchetto malformato: lo ignoriamo senza fermare l'annuncio
+
+    def _gestisci(self, pkt, da):
+        if True:
             flags, nq = struct.unpack('!H', pkt[2:4])[0], struct.unpack('!H', pkt[4:6])[0]
             if flags & 0x8000:  # è una risposta, non una domanda
-                continue
+                return
             i, rispondi, elenco, unicast, precise = 12, False, False, da[1] != PORTA, []
             for _q in range(nq):
                 nome, i = _leggi_nome(pkt, i)
